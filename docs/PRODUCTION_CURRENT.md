@@ -2,24 +2,39 @@
 
 > Fonte operacional para retomar o projeto sem depender do histórico da conversa.
 >
-> Última verificação documentada: **2026-11-08**. Esta página separa o que foi
+> Última verificação documentada: **2026-12-07** (leitura, sem release). Esta página separa o que foi
 > comprovado na produção do que continua sendo plano ou laboratório Local/CI.
 
 ## Release em produção
 
-> Última verificação: **2026-11-08 08:25 UTC**, lendo o host, não a memória
-> desta página. Esta página já divergiu da realidade quatro vezes; o que vale é
-> o que `docker service ls` responde.
+> Última verificação: **2026-12-07**, lendo o host e o banco (só leitura), não
+> a memória desta página. Esta página já divergiu da realidade cinco vezes; o
+> que vale é o que `docker service ls` responde.
 
 | Item | Estado |
 |---|---|
 | Domínio | `https://sell.autonomia.site` |
 | Ambiente | VPS EasyPanel nativo, Docker Swarm |
-| SHA do **web** | `38e9f92`, lido do host em 08/11/2026 (release de 08/11) |
-| SHA do **api** | `38e9f92`, lido do host em 08/11/2026 (release de 08/11) |
-| SHA do **asset-worker** | `38e9f92`, lido do host em 08/11/2026 (release de 08/11) |
-| SHA do **pdf-sandbox** | `d5e00ec`, sem mudança desde o endurecimento de 25/10 (#468): root read-only, `cap-drop ALL`, 64 processos, `/tmp` em tmpfs e rede interna sem saída |
-| Banco | **`0072_relatorio_de_vendas`**, lido do banco em 08/11/2026 depois do upgrade (0065 → 0066 → 0067 → 0073 → 0075 → 0068 → 0076 → 0072) |
+| SHA do **web** | `3eb4280`, lido do host em 07/12/2026. **Fora da `main`**: branch `hotfix/662-sobre-6b2b9a2`, imagem de 13/11 (#664) |
+| SHA do **api** | `3eb4280`, lido do host em 07/12/2026, mesma branch de hotfix (#664) |
+| SHA do **asset-worker** | `efcbf8d`, lido do host em 07/12/2026, branch `hotfix/660-sobre-efcbf8d`, imagem de 13/11 (#664) |
+| SHA do **pdf-sandbox** | `d5e00ec`, imagem de 01/09, sem mudança desde o endurecimento de 25/10 (#468): root read-only, `cap-drop ALL`, 64 processos, `/tmp` em tmpfs e rede interna sem saída |
+| Banco | **`0072_relatorio_de_vendas`** no `alembic_version`, lido em 07/12/2026, **com o corpo das funções das 0080, 0081 e 0082 aplicado à mão** no hotfix de 13/11 (#664) |
+
+**Correção do registro (08/11 → 13/11 → 07/12, #664).** Em 13/11 subiu um
+hotfix que esta página não registrou. O web e a api foram para `3eb4280` e o
+worker para `efcbf8d`, ambos de branches de hotfix, e o corpo de
+`cancel_asset_upload` (0080), de `create_course_lesson` e `create_course_module`
+(bloco `SOBE` da 0081) e de `create_asset_upload_intent` (bloco `SOBE` da 0082)
+foi aplicado no banco como SQL, sem passar pelo Alembic. A leitura de 07/12
+confirma os marcadores no catálogo e o readiness ainda na lista da 0072.
+Todo o código do hotfix já está na `main` (#643, #646, #648, #655, #657, #658,
+#660, #662), e o schema de produção mais as 7 migrations que faltam é idêntico à
+cadeia limpa da `main` (ensaio de 07/12). O release que devolve a produção à
+`main` está em
+[`release-664-producao-na-main.md`](runbooks/release-664-producao-na-main.md).
+Também no host, desde 16/07: dois contêineres de preview
+(`sell-autonomia_runtime-preview-*`, imagem `3649dff9`), sem rota pública.
 
 **Release de 2026-11-08: a `main` em `38e9f92` (#616) no web, na api e no
 worker, com as migrations `0066`, `0067`, `0073`, `0075`, `0068`, `0076` e

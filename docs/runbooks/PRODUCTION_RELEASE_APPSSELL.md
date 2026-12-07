@@ -29,9 +29,9 @@ comprou. Detalhe em `docs/architecture/EMAIL_POLICY.md` §8.1.
 - Serviços: `sell-autonomia_web`, `sell-autonomia_api`,
   `sell-autonomia_asset-worker`
 - Banco: `appsell_native_90` no serviço Postgres nativo
-- Release comprovada: api, worker e `pdf-sandbox` em `d5e00ec`; `web` em
-  `9ebb93f`. Os serviços **não precisam andar no mesmo SHA**: um release que
-  toca só o Next sobe apenas o `web`.
+- Release no ar: ler do host e registrar em `docs/PRODUCTION_CURRENT.md`; esta
+  página não guarda SHA, porque já envelheceu (#664). Os serviços **não precisam
+  andar no mesmo SHA**: um release que toca só o Next sobe apenas o `web`.
 - Health interno da API: `/health/ready`
 
 AWS/EC2 não é o destino deste release do Appsell. Não substituir a VPS pelo
