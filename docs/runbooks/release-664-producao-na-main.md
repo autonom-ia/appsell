@@ -101,9 +101,10 @@ só (`env.py`), como `appsell_owner`.
 | 0081 | posição livre ao criar aula/módulo | `lock_timeout 5s` | não toca | tira o deslocamento |
 | 0082 | envio pronto fora dos abertos, `P4231` | `lock_timeout 5s` | não toca | volta os limites antigos |
 
-As 0080, 0081 e 0082 foram escritas para o hotfix: a 0080 é `create or replace`
-com o mesmo corpo, e a 0081 e a 0082 não fazem nada quando acham o marcador. O
-que elas mudam de fato no banco de produção é só a lista do readiness.
+As 0080, 0081 e 0082 foram escritas para o hotfix: a 0080 refaz o `create or
+replace` com o mesmo corpo e os mesmos grants, e a 0081 e a 0082 não fazem nada
+quando acham o marcador. O efeito novo delas no banco de produção é só a lista
+do readiness.
 
 ### Ensaio de 07/12, sobre o schema real
 
@@ -154,7 +155,8 @@ da Hub2You (`AGENTS.md` §7), guardado para comparar depois.
 Pasta: `/home/claudete/backups/appsell/release-664-<SHA>-<UTC>/`, modo 700.
 
 ```sh
-D=/home/claudete/backups/appsell/release-664-<SHA>-<UTC>; ( umask 077; mkdir -p "$D" )
+umask 077   # o host usa 0002: sem isto as specs (que guardam env) saem 664
+D=/home/claudete/backups/appsell/release-664-<SHA>-<UTC>; mkdir -p "$D"
 for s in web api asset-worker pdf-sandbox; do
   sudo docker service inspect sell-autonomia_$s > "$D/spec_$s.json"
 done
@@ -165,7 +167,7 @@ sudo docker save easypanel/sell-autonomia/web:3eb4280 easypanel/sell-autonomia/a
 tar -xOf "$D/rollback-images.tar" manifest.json | jq -r '.[].RepoTags[]'   # as 4 tags, exatamente
 ```
 
-As specs ficam com permissão 600, porque guardam env.
+As specs guardam env: conferir `stat -c '%a %n' "$D"/*` (pasta 700, arquivos 600).
 
 ### Fase 2 🔴: dump do banco
 
@@ -249,6 +251,7 @@ antivírus e canal Financial verdadeiros, e o smoke da Hub2You igual.
 cada serviço já trocado, no sentido inverso.
 
 ```sh
+D=<a pasta de backup escrita no registro, seção 9>; test -d "$D" || echo "PARAR: pasta de backup não encontrada"
 ( cd "$D" && sha256sum -c rollback-images.tar.sha256 ) && sudo docker load -i "$D/rollback-images.tar"
 sudo docker service update --image easypanel/sell-autonomia/pdf-sandbox:d5e00ec --no-healthcheck sell-autonomia_pdf-sandbox
 sudo docker service update --image easypanel/sell-autonomia/web:3eb4280 sell-autonomia_web
